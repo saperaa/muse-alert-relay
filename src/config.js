@@ -19,6 +19,10 @@ export const config = {
   // Safety rails.
   maxMessageChars: Number(process.env.MAX_MESSAGE_CHARS || 4000),
   maxListResults: Number(process.env.MAX_LIST_RESULTS || 50),
+
+  // Optional: restrict every tool to topics with this prefix. The public demo
+  // sets it so a stranger cannot use the demo endpoint as an open relay.
+  topicPrefix: process.env.ALLOWED_TOPIC_PREFIX || '',
   // Generous enough for a cold DNS and TLS handshake in a fresh process.
   upstreamTimeoutMs: Number(process.env.UPSTREAM_TIMEOUT_MS || 20000),
 };
@@ -32,6 +36,13 @@ export function assertTopic(topic) {
     throw new ToolError(
       'invalid_topic',
       'Topic must be 1-64 characters of letters, digits, hyphen or underscore.',
+      false
+    );
+  }
+  if (config.topicPrefix && !topic.startsWith(config.topicPrefix)) {
+    throw new ToolError(
+      'topic_not_allowed',
+      `This deployment only allows topics starting with "${config.topicPrefix}".`,
       false
     );
   }

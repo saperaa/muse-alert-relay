@@ -54,16 +54,27 @@
     </div>
   </div>
 
-  <h2>Try it</h2>
-  <pre>curl -s http://localhost:8080/tools | jq
-curl -s -H "Authorization: Bearer $CONNECTOR_API_KEY" \
+  <h2>Try it live</h2>
+  <p class="lede" style="font-size:15px">This page is a deployed build. The endpoint below is real, the key is public on purpose, and every write is limited to topics starting with <code>muse-demo-</code> so nobody can use it as an open relay.</p>
+  <pre id="curl-demo">curl -s https://HOST/health
+curl -s https://HOST/tools | jq
+curl -s -H "Authorization: Bearer demo-2026-alertrelay" \
      -H 'Content-Type: application/json' \
      -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' \
-     http://localhost:8080/mcp | jq '.result.tools[].name'</pre>
+     https://HOST/mcp | jq '.result.tools[].name'</pre>
 
   <h2>Connect it to Muse</h2>
-  <pre>Connect to my Alert Relay MCP server at https://YOUR-HOST/mcp
-using bearer token &lt;key&gt;. Read the brief at /brief.json first.</pre>
+  <pre id="connect-demo">Connect to my Alert Relay MCP server at https://HOST/mcp
+using bearer token demo-2026-alertrelay. Read the brief at /brief.json first.</pre>
+  <script>
+    (function () {
+      var origin = location.origin;
+      document.getElementById('curl-demo').textContent =
+        document.getElementById('curl-demo').textContent.split('HOST').join(origin.replace('https://', ''));
+      document.getElementById('connect-demo').textContent =
+        document.getElementById('connect-demo').textContent.split('HOST').join(origin.replace('https://', ''));
+    })();
+  </script>
 
   <h2>What is in the box</h2>
   <div class="row">
