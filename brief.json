@@ -1,0 +1,150 @@
+{
+  "schema": "muse-connector-brief/1",
+  "name": "Alert Relay",
+  "version": "0.1.0",
+  "summary": "Read and publish operational alerts. Turns \"tell me when something happens\" and \"alert the team\" into two tools an agent can use.",
+  "category": "Notifications and on-call",
+  "transport": {
+    "type": "mcp",
+    "protocol": "streamable-http",
+    "endpoint": "/mcp",
+    "auth": "bearer",
+    "credential_note": "The bearer key is stored in the Muse Secure Credentials Store and never appears in prompts."
+  },
+  "upstream": {
+    "service": "ntfy",
+    "base_url": "https://ntfy.sh",
+    "auth": "public topics, no upstream auth"
+  },
+  "tools": [
+    {
+      "name": "list_alerts",
+      "title": "List recent alerts",
+      "description": "Read the most recent alerts published to a topic. Use this to check what has already been sent, or to confirm a notification you just published actually arrived.",
+      "classification": "read",
+      "sensitive": false,
+      "approval": "none, read only",
+      "inputs": [
+        {
+          "name": "topic",
+          "type": "string",
+          "required": true,
+          "description": "Alert topic name, letters/digits/hyphen/underscore, e.g. \"shop-orders\"."
+        },
+        {
+          "name": "since",
+          "type": "string",
+          "required": false,
+          "description": "How far back to read: \"10m\", \"2h\", \"all\", or a unix timestamp. Default \"1h\"."
+        },
+        {
+          "name": "limit",
+          "type": "number",
+          "required": false,
+          "description": "Maximum alerts to return. Default 10."
+        }
+      ],
+      "output": {
+        "type": "array",
+        "items": {
+          "id": "string",
+          "at": "ISO 8601 timestamp",
+          "title": "string|null",
+          "message": "string",
+          "priority": "number|null",
+          "tags": "string[]"
+        }
+      },
+      "errors": [
+        "invalid_topic: the topic name is not letters, digits, hyphen or underscore",
+        "upstream_timeout / upstream_unreachable: upstream did not answer, safe to retry",
+        "upstream_429 / upstream_5xx: upstream refused or failed, safe to retry",
+        "message_too_long: message exceeds the configured limit"
+      ],
+      "rate_limits": {
+        "client_side": "one request per call, 10s upstream timeout, 50 results per read",
+        "upstream": "ntfy.sh: 60 requests per visitor per minute, burst 60, by IP"
+      }
+    },
+    {
+      "name": "send_alert",
+      "title": "Send an alert notification",
+      "description": "Publish one alert to a topic, which delivers a real notification to whoever is subscribed. This reaches the outside world, so it needs a preview and an explicit confirmation: call once without confirm to get the exact text that would be sent, then call again with confirm=true.",
+      "classification": "sensitive_write",
+      "sensitive": true,
+      "approval": "preview, then confirm=true. Never auto-approved.",
+      "inputs": [
+        {
+          "name": "topic",
+          "type": "string",
+          "required": true,
+          "description": "Alert topic to publish to, e.g. \"shop-orders\"."
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "required": true,
+          "description": "Alert body, plain text."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "Short headline shown on the notification."
+        },
+        {
+          "name": "priority",
+          "type": "number",
+          "required": false,
+          "description": "1 min, 3 default, 5 urgent (urgent bypasses quiet hours on the device)."
+        },
+        {
+          "name": "tags",
+          "type": "array",
+          "required": false,
+          "description": "Up to 5 short tags, e.g. [\"warning\"]."
+        },
+        {
+          "name": "confirm",
+          "type": "boolean",
+          "required": false,
+          "description": "Must be true to actually send. Omit or false to get a preview only."
+        }
+      ],
+      "output": {
+        "type": "object",
+        "fields": {
+          "sent": "boolean",
+          "preview": "boolean",
+          "id": "string|null - upstream message id, proof the write happened",
+          "topic": "string",
+          "at": "ISO 8601 timestamp"
+        }
+      },
+      "errors": [
+        "invalid_topic: the topic name is not letters, digits, hyphen or underscore",
+        "upstream_timeout / upstream_unreachable: upstream did not answer, safe to retry",
+        "upstream_429 / upstream_5xx: upstream refused or failed, safe to retry",
+        "message_too_long: message exceeds the configured limit"
+      ],
+      "rate_limits": {
+        "client_side": "one request per call, 10s upstream timeout, 50 results per read",
+        "upstream": "ntfy.sh: 60 requests per visitor per minute, burst 60, by IP"
+      }
+    }
+  ],
+  "example_prompts": [
+    "What alerts came in on shop-orders in the last hour?",
+    "Send an urgent alert to shop-orders saying the payment gateway is down.",
+    "Check whether the alert I just sent actually arrived."
+  ],
+  "limits": [
+    "One topic per call.",
+    "Plain text only, no attachments.",
+    "Does not manage subscriptions or topic permissions."
+  ],
+  "contact": {
+    "maintainer": "Mohamed Alaa",
+    "support": "support email to be added before submission"
+  }
+}

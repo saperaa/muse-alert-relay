@@ -1,0 +1,31 @@
+# Alert Relay (Muse connector demo)
+
+Alert Relay is an MCP server that gives an AI agent two tools over a notification service:
+
+- list_alerts (read): recent alerts on a topic, newest first.
+- send_alert (sensitive write): publishes one alert. Requires a preview call, then confirm=true.
+
+## Endpoint
+
+- MCP: POST /mcp (streamable HTTP, JSON-RPC 2.0)
+- Auth: Authorization: Bearer <connector key>. The key is stored in the agent's Secure Credentials Store.
+- Brief: GET /brief.json
+- Tool list for humans: GET /tools
+- Health: GET /health
+
+## Connect
+
+Send the agent this prompt:
+
+> Connect to my Alert Relay MCP server at https://YOUR-HOST/mcp using bearer token <key>. Read /brief.json first, then list the tools.
+
+## Rules this connector follows
+
+- Nothing publishes without an explicit confirm=true after a preview.
+- Read tools never change state.
+- Every tool returns a machine-readable result, and the write returns the upstream message id as proof.
+- Errors carry a code and say whether a retry is safe.
+
+## Contact
+
+Mohamed Alaa, connector maintainer.

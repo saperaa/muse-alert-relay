@@ -1,0 +1,18 @@
+{
+  "name": "muse-alert-relay-connector",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Muse connector demo: an MCP server that gives Muse a read tool and an approval-gated write tool over a public API (ntfy.sh).",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "brief": "node src/build-brief.js",
+    "demo": "node demo/end-to-end.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "express": "^5.1.0",
+    "zod": "^3.25.76"
+  }
+}

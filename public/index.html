@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alert Relay — a Muse connector demo</title>
+<link rel="icon" href="/icon-512.png">
+<style>
+  :root { color-scheme: dark; --bg:#0c0d10; --panel:#15171c; --line:#262a33; --ink:#e9ecf2; --muted:#9aa3b2; --accent:#7cd4a6; --warn:#f0b866; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 56px 24px 80px; }
+  .badge { display:inline-block; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); border:1px solid #2c4638; background:#12211a; padding:4px 10px; border-radius:999px; }
+  h1 { font-size: 40px; line-height:1.1; margin:18px 0 10px; letter-spacing:-0.02em; }
+  .lede { color:var(--muted); font-size:18px; max-width:60ch; }
+  h2 { font-size:14px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:44px 0 12px; font-weight:600; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin:12px 0; }
+  .tool { display:flex; gap:14px; align-items:flex-start; }
+  .tag { font:600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; padding:6px 8px; border-radius:6px; white-space:nowrap; }
+  .read { background:#12211a; color:var(--accent); border:1px solid #2c4638; }
+  .write { background:#241b12; color:var(--warn); border:1px solid #4a3a22; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13.5px; }
+  pre { background:#0f1115; border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow-x:auto; margin:0; }
+  .row { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+  @media (max-width:640px) { .row { grid-template-columns: 1fr; } h1 { font-size:30px; } }
+  ul { margin:8px 0 0; padding-left:20px; color:var(--muted); }
+  li { margin:4px 0; }
+  .foot { margin-top:48px; color:var(--muted); font-size:13px; border-top:1px solid var(--line); padding-top:16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">Muse connector demo</span>
+  <h1>Alert Relay</h1>
+  <p class="lede">Two tools that let an agent read operational alerts and publish a new one. Built as a worked example of what a Muse connector looks like: an MCP server over HTTPS, a bearer key held in the Secure Credentials Store, a real read, and a write that cannot fire without an explicit confirmation.</p>
+
+  <h2>What the agent gets</h2>
+
+  <div class="card tool">
+    <span class="tag read">READ</span>
+    <div>
+      <strong>list_alerts</strong>
+      <p>Recent alerts on a topic, newest first. Used to check what was already sent, or to confirm a notification actually landed.</p>
+      <ul><li>Input: topic, since ("10m", "2h", "all"), limit</li><li>Output: id, timestamp, title, message, priority, tags</li></ul>
+    </div>
+  </div>
+
+  <div class="card tool">
+    <span class="tag write">SENSITIVE WRITE</span>
+    <div>
+      <strong>send_alert</strong>
+      <p>Publishes one alert, which reaches real people. The first call returns a preview and sends nothing. It only publishes when called again with <code>confirm: true</code>.</p>
+      <ul><li>Input: topic, message, title, priority 1-5, tags, confirm</li><li>Output: sent, upstream message id, timestamp</li></ul>
+    </div>
+  </div>
+
+  <h2>Try it</h2>
+  <pre>curl -s http://localhost:8080/tools | jq
+curl -s -H "Authorization: Bearer $CONNECTOR_API_KEY" \
+     -H 'Content-Type: application/json' \
+     -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' \
+     http://localhost:8080/mcp | jq '.result.tools[].name'</pre>
+
+  <h2>Connect it to Muse</h2>
+  <pre>Connect to my Alert Relay MCP server at https://YOUR-HOST/mcp
+using bearer token &lt;key&gt;. Read the brief at /brief.json first.</pre>
+
+  <h2>What is in the box</h2>
+  <div class="row">
+    <div class="card">
+      <strong>Contract</strong>
+      <ul><li>MCP over streamable HTTP, stateless</li><li>Bearer auth on every call</li><li>Read/write split, approval gate on the write</li><li>Typed errors, retry hints, upstream timeout</li></ul>
+    </div>
+    <div class="card">
+      <strong>Paperwork</strong>
+      <ul><li>connector brief at <code>/brief.json</code></li><li><code>/llms.txt</code> for agent discovery</li><li>privacy and terms drafts</li><li>512px icon</li></ul>
+    </div>
+  </div>
+
+  <p class="foot">Demo build. The upstream here is ntfy, a public notification service, so the write has a real effect. A customer build swaps one file: their API, their auth, their error codes.</p>
+</div>
+</body>
+</html>
