@@ -17,12 +17,12 @@ connected to http://127.0.0.1:8099/mcp as connector-demo-client
 ]
 
 --- read: list_alerts (before) ---
-No alerts on "muse-alertrelay-final2" in the last 1h.
+No alerts on "muse-alertrelay-vercel" in the last 1h.
 
 --- write: send_alert without confirm (must be a preview) ---
 Preview only, nothing sent.
 
-To: muse-alertrelay-final2
+To: muse-alertrelay-vercel
 Title: Demo: payment gateway down
 Priority: 4
 Tags: warning
@@ -32,13 +32,13 @@ Checkout is failing for 3 minutes. Investigating.
 Confirm to publish this alert.
 
 --- write: send_alert with confirm=true ---
-Sent to muse-alertrelay-final2 at 2026-12-04T22:05:44.000Z (id ugFxurGhiRsc).
+Sent to muse-alertrelay-vercel at 2026-12-04T22:10:24.000Z (id tztTDvz6d6S1).
 
 --- read: list_alerts (after) ---
-[2026-12-04T22:05:44.000Z] Demo: payment gateway down - Checkout is failing for 3 minutes. Investigating.
+[2026-12-04T22:10:24.000Z] Demo: payment gateway down - Checkout is failing for 3 minutes. Investigating.
 
 --- verdict ---
-write confirmed on read-back (id ugFxurGhiRsc)
+write confirmed on read-back (id tztTDvz6d6S1)
 
 --- error path: invalid topic ---
 {
