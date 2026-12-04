@@ -48,7 +48,7 @@ Timeline: 2 to 4 working days from API access to a connector you can test.
 
 ## Proof
 
-A working connector, source and demo, is here: [DEMO LINK]
+A working connector, source and demo, is here: https://muse-alert-relay.vercel.app
 
 It is built the way yours would be: one read tool, one sensitive write behind a preview-and-confirm gate, a brief, an icon, privacy and terms drafts, and a script that proves the write actually landed.
 
